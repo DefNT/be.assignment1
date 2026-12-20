@@ -1,3 +1,4 @@
+const { getInfo } = require("./handlers");
 const { sendError } = require("./utils");
 
 
@@ -7,16 +8,13 @@ async function routeRequest(req, res) {
     const path = url.pathname;
     const method = req.method;
 
-    if (path === "/" && method === "GET") {
-        res.writeHead(200, {
-            "Content-Type": "application/json"
-        });
+    if (path === "/") {
+        if (method === "GET") {
+            return getInfo(req, res);
+        }
 
-        res.end(JSON.stringify({
-            message: "Songs API is running"
-        }));
-
-        return;
+        res.setHeader("Allow", "GET");
+        return sendError(res, 405, "Method not allowed");
     }
 
     sendError(res, 404, "Route not found");
