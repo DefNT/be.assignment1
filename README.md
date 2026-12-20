@@ -16,7 +16,7 @@ Song information is stored in a JSON file (`data/songs.json`). The application u
 
 ## Technologies Used
 
-- Node.js
+- Node.js 
 - JavaScript
 - Native HTTP module
 - File System Promises (`fs/promises`)
@@ -28,7 +28,7 @@ No external backend frameworks are used
 ## Project Structure
 
 ```text
-defnt-be.assignment1/
+be.assignment1/
 │
 ├── data/
 │   └── songs.json
@@ -65,7 +65,7 @@ defnt-be.assignment1/
 
 ### Requirements
 
-- Node.js
+- Node.js 22 or newer 
 - npm (included with Node.js)
 
 ### Installation
