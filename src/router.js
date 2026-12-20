@@ -1,4 +1,10 @@
-const { getInfo } = require("./handlers");
+const {
+    getInfo,
+    getAllSongs,
+    getSongById,
+    createSong
+} = require("./handlers");
+
 const { sendError } = require("./utils");
 
 
@@ -11,6 +17,32 @@ async function routeRequest(req, res) {
     if (path === "/") {
         if (method === "GET") {
             return getInfo(req, res);
+        }
+
+        res.setHeader("Allow", "GET");
+        return sendError(res, 405, "Method not allowed");
+    }
+
+    if (path === "/api/songs") {
+        if (method === "GET") {
+            return getAllSongs(req, res, url);
+        }
+
+        if (method === "POST") {
+            return createSong(req, res);
+        }
+
+        res.setHeader("Allow", "GET, POST");
+        return sendError(res, 405, "Method not allowed");
+    }
+
+    const parts = path.split("/");
+
+    if (parts.length === 4 && parts[1] === "api" && parts[2] === "songs") {
+        const id = decodeURIComponent(parts[3]);
+
+        if (method === "GET") {
+            return getSongById(req, res, id);
         }
 
         res.setHeader("Allow", "GET");
