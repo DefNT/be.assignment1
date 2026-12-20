@@ -1,9 +1,11 @@
-function sendJson(res, statusCode, data) {
+
+function sendJson(res, statusCode, data, extraHeaders = {}) {
     res.writeHead(statusCode, {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json; charset=utf-8",
+        ...extraHeaders
     });
 
-    if (statusCode === 204) {
+    if (statusCode === 204 || data === null) {
         res.end();
         return;
     }
@@ -11,46 +13,62 @@ function sendJson(res, statusCode, data) {
     res.end(JSON.stringify(data));
 }
 
-
 function sendError(res, statusCode, message, details = []) {
-    const error = {
-        error: {
-            status: statusCode,
-            message: message
-        }
+    const response = {
+        error: message
     };
 
     if (details.length > 0) {
-        error.error.details = details;
+        response.details = details;
     }
 
-    sendJson(res, statusCode, error);
+    sendJson(res, statusCode, response);
 }
 
+function parseBody(req) {
+    return new Promise((resolve, reject) => {
+        let body = "";
 
-async function parseBody(req) {
-    let body = "";
+        req.on("data", chunk => {
+            body += chunk;
+        });
 
-    for await (const chunk of req) {
-        body += chunk;
-    }
+        req.on("end", () => {
+            if (body.length === 0) {
+                resolve({});
+                return;
+            }
 
-    try {
-        const data = JSON.parse(body);
+            let parsed;
 
-        if (data === null || typeof data !== "object" || Array.isArray(data)) {
-            throw new Error("Request body must be a JSON object");
-        }
+            try {
+                parsed = JSON.parse(body);
+            } catch (error) {
+                const parseError = new Error("Invalid JSON body");
+                parseError.statusCode = 400;
+                reject(parseError);
+                return;
+            }
 
-        return data;
+            if (
+                parsed === null ||
+                typeof parsed !== "object" ||
+                Array.isArray(parsed)
+            ) {
+                const bodyError = new Error("Request body must be a JSON object");
+                bodyError.statusCode = 400;
+                reject(bodyError);
+                return;
+            }
 
-    } catch (error) {
-        const newError = new Error("Invalid JSON body");
-        newError.statusCode = 400;
-        throw newError;
-    }
+            resolve(parsed);
+        });
+
+        req.on("error", error => {
+            reject(error);
+        });
+    });
 }
-
 
 module.exports = {
     sendJson,

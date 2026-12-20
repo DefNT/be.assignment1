@@ -1,75 +1,86 @@
 const {
-    getInfo,
     getAllSongs,
     getSongById,
     createSong,
+    replaceSong,
     updateSong,
-    patchSong,
     deleteSong
 } = require("./handlers");
 
-const { sendError } = require("./utils");
+const { sendJson, sendError } = require("./utils");
 
-
-async function routeRequest(req, res) {
+async function router(req, res) {
     const url = new URL(req.url, "http://localhost");
+    const pathname = url.pathname;
 
-    const path = url.pathname;
-    const method = req.method;
-
-    if (path === "/") {
-        if (method === "GET") {
-            return getInfo(req, res);
+    if (pathname === "/") {
+        if (req.method === "GET") {
+            sendJson(res, 200, {
+                message: "Songs REST API",
+                endpoints: [
+                    "GET /api/songs",
+                    "GET /api/songs/:id",
+                    "POST /api/songs",
+                    "PUT /api/songs/:id",
+                    "PATCH /api/songs/:id",
+                    "DELETE /api/songs/:id"
+                ]
+            });
+        } else {
+            res.setHeader("Allow", "GET");
+            sendError(res, 405, "Method not allowed");
         }
 
-        res.setHeader("Allow", "GET");
-        return sendError(res, 405, "Method not allowed");
+        return;
     }
 
-    if (path === "/api/songs") {
-
-        if (method === "GET") {
-            return getAllSongs(req, res, url);
+    if (pathname === "/api/songs") {
+        if (req.method === "GET") {
+            await getAllSongs(req, res, url);
+        } else if (req.method === "POST") {
+            await createSong(req, res);
+        } else {
+            res.setHeader("Allow", "GET, POST");
+            sendError(res, 405, "Method not allowed");
         }
 
-        if (method === "POST") {
-            return createSong(req, res);
-        }
-
-        res.setHeader("Allow", "GET, POST");
-        return sendError(res, 405, "Method not allowed");
+        return;
     }
 
-    const parts = path.split("/");
+    if (pathname.startsWith("/api/songs/")) {
+        const encodedId = pathname.slice("/api/songs/".length);
 
-    if (parts.length === 4 && parts[1] === "api" && parts[2] === "songs") {
+        let id;
 
-        const id = decodeURIComponent(parts[3]);
-
-        if (method === "GET") {
-            return getSongById(req, res, id);
+        try {
+            id = decodeURIComponent(encodedId);
+        } catch (error) {
+            sendError(res, 400, "Invalid song ID");
+            return;
         }
 
-        if (method === "PUT") {
-            return updateSong(req, res, id);
+        if (!id || id.includes("/")) {
+            sendError(res, 400, "Invalid song ID");
+            return;
         }
 
-        if (method === "PATCH") {
-            return patchSong(req, res, id);
+        if (req.method === "GET") {
+            await getSongById(req, res, id);
+        } else if (req.method === "PUT") {
+            await replaceSong(req, res, id);
+        } else if (req.method === "PATCH") {
+            await updateSong(req, res, id);
+        } else if (req.method === "DELETE") {
+            await deleteSong(req, res, id);
+        } else {
+            res.setHeader("Allow", "GET, PUT, PATCH, DELETE");
+            sendError(res, 405, "Method not allowed");
         }
 
-        if (method === "DELETE") {
-            return deleteSong(req, res, id);
-        }
-
-        res.setHeader("Allow", "GET, PUT, PATCH, DELETE");
-        return sendError(res, 405, "Method not allowed");
+        return;
     }
 
     sendError(res, 404, "Route not found");
 }
 
-
-module.exports = {
-    routeRequest
-};
+module.exports = router;

@@ -1,127 +1,76 @@
 const crypto = require("crypto");
 
 const { readAll, writeAll } = require("./storage");
-const { sendJson, sendError, parseBody } = require("./utils");
 const { validateSong } = require("./validate");
-
-
-function getInfo(req, res) {
-    sendJson(res, 200, {
-        fullName: "Zhortbas Turlykhan",
-        group: "SE-2530",
-        variant: 7,
-        resource: "Songs",
-
-        endpoints: [
-            "GET /",
-            "GET /api/songs",
-            "GET /api/songs/:id",
-            "POST /api/songs",
-            "PUT /api/songs/:id",
-            "PATCH /api/songs/:id",
-            "DELETE /api/songs/:id"
-        ]
-    });
-}
-
+const { sendJson, sendError, parseBody } = require("./utils");
 
 async function getAllSongs(req, res, url) {
-    const songs = await readAll();
+    let songs = await readAll();
 
     const artist = url.searchParams.get("artist");
 
-    if (artist !== null) {
-        const filteredSongs = songs.filter(function(song) {
-            return song.artist.toLowerCase() === artist.toLowerCase();
-        });
-
-        sendJson(res, 200, {
-            count: filteredSongs.length,
-            data: filteredSongs
-        });
-
-        return;
+    if (artist) {
+        songs = songs.filter(song =>
+            song.artist.toLowerCase() === artist.toLowerCase()
+        );
     }
 
-    sendJson(res, 200, {
-        count: songs.length,
-        data: songs
-    });
+    sendJson(res, 200, songs);
 }
-
 
 async function getSongById(req, res, id) {
     const songs = await readAll();
-
-    const song = songs.find(function(item) {
-        return item.id === id;
-    });
+    const song = songs.find(item => item.id === id);
 
     if (!song) {
         sendError(res, 404, "Song not found");
         return;
     }
 
-    sendJson(res, 200, {
-        data: song
-    });
+    sendJson(res, 200, song);
 }
-
 
 async function createSong(req, res) {
     const body = await parseBody(req);
+    const validation = validateSong(body);
 
-    const errors = validateSong(body);
-
-    if (errors.length > 0) {
-        sendError(res, 400, "Validation failed", errors);
+    if (validation.errors.length > 0) {
+        sendError(res, 400, "Validation failed", validation.errors);
         return;
     }
 
     const songs = await readAll();
-
     const now = new Date().toISOString();
 
     const newSong = {
         id: crypto.randomUUID(),
-        title: body.title,
-        artist: body.artist,
-        genre: body.genre,
-        durationSec: body.durationSec,
+        ...validation.data,
         createdAt: now,
         updatedAt: now
     };
 
     songs.push(newSong);
-
     await writeAll(songs);
 
-    res.setHeader("Location", "/api/songs/" + newSong.id);
-
-    sendJson(res, 201, {
-        data: newSong
+    sendJson(res, 201, newSong, {
+        Location: "/api/songs/" + newSong.id
     });
 }
 
+async function replaceSong(req, res, id) {
+    const body = await parseBody(req);
+    const validation = validateSong(body);
 
-async function updateSong(req, res, id) {
-    const songs = await readAll();
-
-    const index = songs.findIndex(function(song) {
-        return song.id === id;
-    });
-
-    if (index === -1) {
-        sendError(res, 404, "Song not found");
+    if (validation.errors.length > 0) {
+        sendError(res, 400, "Validation failed", validation.errors);
         return;
     }
 
-    const body = await parseBody(req);
+    const songs = await readAll();
+    const index = songs.findIndex(song => song.id === id);
 
-    const errors = validateSong(body);
-
-    if (errors.length > 0) {
-        sendError(res, 400, "Validation failed", errors);
+    if (index === -1) {
+        sendError(res, 404, "Song not found");
         return;
     }
 
@@ -129,42 +78,31 @@ async function updateSong(req, res, id) {
 
     const updatedSong = {
         id: oldSong.id,
-        title: body.title,
-        artist: body.artist,
-        genre: body.genre,
-        durationSec: body.durationSec,
+        ...validation.data,
         createdAt: oldSong.createdAt,
         updatedAt: new Date().toISOString()
     };
 
     songs[index] = updatedSong;
-
     await writeAll(songs);
 
-    sendJson(res, 200, {
-        data: updatedSong
-    });
+    sendJson(res, 200, updatedSong);
 }
 
+async function updateSong(req, res, id) {
+    const body = await parseBody(req);
+    const validation = validateSong(body, true);
 
-async function patchSong(req, res, id) {
-    const songs = await readAll();
-
-    const index = songs.findIndex(function(song) {
-        return song.id === id;
-    });
-
-    if (index === -1) {
-        sendError(res, 404, "Song not found");
+    if (validation.errors.length > 0) {
+        sendError(res, 400, "Validation failed", validation.errors);
         return;
     }
 
-    const body = await parseBody(req);
+    const songs = await readAll();
+    const index = songs.findIndex(song => song.id === id);
 
-    const errors = validateSong(body, true);
-
-    if (errors.length > 0) {
-        sendError(res, 400, "Validation failed", errors);
+    if (index === -1) {
+        sendError(res, 404, "Song not found");
         return;
     }
 
@@ -172,29 +110,19 @@ async function patchSong(req, res, id) {
 
     const updatedSong = {
         ...oldSong,
-        ...body,
+        ...validation.data,
         updatedAt: new Date().toISOString()
     };
 
-    updatedSong.id = oldSong.id;
-    updatedSong.createdAt = oldSong.createdAt;
-
     songs[index] = updatedSong;
-
     await writeAll(songs);
 
-    sendJson(res, 200, {
-        data: updatedSong
-    });
+    sendJson(res, 200, updatedSong);
 }
-
 
 async function deleteSong(req, res, id) {
     const songs = await readAll();
-
-    const index = songs.findIndex(function(song) {
-        return song.id === id;
-    });
+    const index = songs.findIndex(song => song.id === id);
 
     if (index === -1) {
         sendError(res, 404, "Song not found");
@@ -202,19 +130,16 @@ async function deleteSong(req, res, id) {
     }
 
     songs.splice(index, 1);
-
     await writeAll(songs);
 
     sendJson(res, 204, null);
 }
 
-
 module.exports = {
-    getInfo,
     getAllSongs,
     getSongById,
     createSong,
+    replaceSong,
     updateSong,
-    patchSong,
     deleteSong
 };
