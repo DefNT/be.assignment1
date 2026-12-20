@@ -1,6 +1,0 @@
-$kind: http-request
-url: http://localhost:3000/api/songs?artist=UnknownArtist
-method: GET
-queryParams:
-  artist: UnknownArtist
-order: 10000

@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:3000/api/songs/8fb38f12-97da-4fc9-bb2e-684ef702b1de
-method: DELETE
-order: 7000

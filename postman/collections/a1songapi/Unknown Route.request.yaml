@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:3000/unknown
-method: GET
-order: 16000
