@@ -1,0 +1,47 @@
+[
+  {
+    "id": "a1234567-1234-4234-8234-123456789001",
+    "title": "Numb",
+    "artist": "Linkin Park",
+    "genre": "Rock",
+    "durationSec": 186,
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  },
+  {
+    "id": "a1234567-1234-4234-8234-123456789002",
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "genre": "Synth-pop",
+    "durationSec": 200,
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  },
+  {
+    "id": "a1234567-1234-4234-8234-123456789003",
+    "title": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "genre": "Rock",
+    "durationSec": 354,
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  },
+  {
+    "id": "a1234567-1234-4234-8234-123456789004",
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "genre": "Pop",
+    "durationSec": 294,
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  },
+  {
+    "id": "a1234567-1234-4234-8234-123456789005",
+    "title": "Get Lucky",
+    "artist": "Daft Punk",
+    "genre": "Disco",
+    "durationSec": 369,
+    "createdAt": "2026-12-16T10:00:00.000Z",
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+  }
+]
