@@ -75,13 +75,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const response = pm.response.json();",
-              "",
-              "console.log(\"Created song:\", response);",
-              "",
-              "pm.collectionVariables.set(\"songId\", response.id);",
-              "",
-              "console.log(\"Saved song ID:\", response.id);"
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"songId\", body.data.id);"
             ]
           }
         }

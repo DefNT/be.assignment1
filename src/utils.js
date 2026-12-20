@@ -1,4 +1,3 @@
-
 function sendJson(res, statusCode, data, extraHeaders = {}) {
     res.writeHead(statusCode, {
         "Content-Type": "application/json; charset=utf-8",
@@ -14,15 +13,16 @@ function sendJson(res, statusCode, data, extraHeaders = {}) {
 }
 
 function sendError(res, statusCode, message, details = []) {
-    const response = {
-        error: message
+    const error = {
+        status: statusCode,
+        message: message
     };
 
     if (details.length > 0) {
-        response.details = details;
+        error.details = details;
     }
 
-    sendJson(res, statusCode, response);
+    sendJson(res, statusCode, { error: error });
 }
 
 function parseBody(req) {
@@ -34,11 +34,6 @@ function parseBody(req) {
         });
 
         req.on("end", () => {
-            if (body.length === 0) {
-                resolve({});
-                return;
-            }
-
             let parsed;
 
             try {
