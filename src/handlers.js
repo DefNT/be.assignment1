@@ -89,9 +89,96 @@ async function createSong(req, res) {
 }
 
 
+async function updateSong(req, res, id) {
+    const songs = await readAll();
+
+    const index = songs.findIndex(function(song) {
+        return song.id === id;
+    });
+
+    if (index === -1) {
+        sendError(res, 404, "Song not found");
+        return;
+    }
+
+    const body = await parseBody(req);
+
+    const errors = validateSong(body);
+
+    if (errors.length > 0) {
+        sendError(res, 400, "Validation failed", errors);
+        return;
+    }
+
+    const oldSong = songs[index];
+
+    const updatedSong = {
+        id: oldSong.id,
+        title: body.title,
+        artist: body.artist,
+        genre: body.genre,
+        durationSec: body.durationSec,
+        createdAt: oldSong.createdAt,
+        updatedAt: new Date().toISOString()
+    };
+
+    songs[index] = updatedSong;
+
+    await writeAll(songs);
+
+    sendJson(res, 200, {
+        data: updatedSong
+    });
+}
+
+
+async function patchSong(req, res, id) {
+    const songs = await readAll();
+
+    const index = songs.findIndex(function(song) {
+        return song.id === id;
+    });
+
+    if (index === -1) {
+        sendError(res, 404, "Song not found");
+        return;
+    }
+
+    const body = await parseBody(req);
+
+    const errors = validateSong(body, true);
+
+    if (errors.length > 0) {
+        sendError(res, 400, "Validation failed", errors);
+        return;
+    }
+
+    const oldSong = songs[index];
+
+    const updatedSong = {
+        ...oldSong,
+        ...body,
+        updatedAt: new Date().toISOString()
+    };
+
+    updatedSong.id = oldSong.id;
+    updatedSong.createdAt = oldSong.createdAt;
+
+    songs[index] = updatedSong;
+
+    await writeAll(songs);
+
+    sendJson(res, 200, {
+        data: updatedSong
+    });
+}
+
+
 module.exports = {
     getInfo,
     getAllSongs,
     getSongById,
-    createSong
+    createSong,
+    updateSong,
+    patchSong
 };

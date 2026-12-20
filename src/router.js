@@ -2,7 +2,9 @@ const {
     getInfo,
     getAllSongs,
     getSongById,
-    createSong
+    createSong,
+    updateSong,
+    patchSong
 } = require("./handlers");
 
 const { sendError } = require("./utils");
@@ -45,7 +47,15 @@ async function routeRequest(req, res) {
             return getSongById(req, res, id);
         }
 
-        res.setHeader("Allow", "GET");
+        if (method === "PUT") {
+            return updateSong(req, res, id);
+        }
+
+        if (method === "PATCH") {
+            return patchSong(req, res, id);
+        }
+
+        res.setHeader("Allow", "GET, PUT, PATCH");
         return sendError(res, 405, "Method not allowed");
     }
 
