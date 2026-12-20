@@ -4,7 +4,8 @@ const {
     getSongById,
     createSong,
     updateSong,
-    patchSong
+    patchSong,
+    deleteSong
 } = require("./handlers");
 
 const { sendError } = require("./utils");
@@ -26,6 +27,7 @@ async function routeRequest(req, res) {
     }
 
     if (path === "/api/songs") {
+
         if (method === "GET") {
             return getAllSongs(req, res, url);
         }
@@ -41,6 +43,7 @@ async function routeRequest(req, res) {
     const parts = path.split("/");
 
     if (parts.length === 4 && parts[1] === "api" && parts[2] === "songs") {
+
         const id = decodeURIComponent(parts[3]);
 
         if (method === "GET") {
@@ -55,7 +58,11 @@ async function routeRequest(req, res) {
             return patchSong(req, res, id);
         }
 
-        res.setHeader("Allow", "GET, PUT, PATCH");
+        if (method === "DELETE") {
+            return deleteSong(req, res, id);
+        }
+
+        res.setHeader("Allow", "GET, PUT, PATCH, DELETE");
         return sendError(res, 405, "Method not allowed");
     }
 

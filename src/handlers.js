@@ -28,6 +28,21 @@ function getInfo(req, res) {
 async function getAllSongs(req, res, url) {
     const songs = await readAll();
 
+    const artist = url.searchParams.get("artist");
+
+    if (artist !== null) {
+        const filteredSongs = songs.filter(function(song) {
+            return song.artist.toLowerCase() === artist.toLowerCase();
+        });
+
+        sendJson(res, 200, {
+            count: filteredSongs.length,
+            data: filteredSongs
+        });
+
+        return;
+    }
+
     sendJson(res, 200, {
         count: songs.length,
         data: songs
@@ -174,11 +189,32 @@ async function patchSong(req, res, id) {
 }
 
 
+async function deleteSong(req, res, id) {
+    const songs = await readAll();
+
+    const index = songs.findIndex(function(song) {
+        return song.id === id;
+    });
+
+    if (index === -1) {
+        sendError(res, 404, "Song not found");
+        return;
+    }
+
+    songs.splice(index, 1);
+
+    await writeAll(songs);
+
+    sendJson(res, 204, null);
+}
+
+
 module.exports = {
     getInfo,
     getAllSongs,
     getSongById,
     createSong,
     updateSong,
-    patchSong
+    patchSong,
+    deleteSong
 };
